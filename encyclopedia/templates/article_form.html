@@ -1,0 +1,92 @@
+{% extends 'index.html' %}
+
+{% block title %}Редактор статті — Енциклопедія{% endblock %}
+
+{% block content %}
+<div class="editor-page container animate-fade-up">
+  <div class="section-header">
+    <h1 class="section-title">{% if form.instance.pk %}Редагування статті{% else %}Нова стаття{% endif %}</h1>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    
+    <div class="form-group">
+      <label class="form-label">Заголовок</label>
+      {{ form.title }} </div>
+
+    <div class="form-group">
+      <label class="form-label">Категорії</label>
+      {{ form.categories }}
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Головне зображення</label>
+      <div class="media-upload-zone">
+        <div class="empty-state-icon">📷</div>
+        <h4>Натисніть або перетягніть фото сюди</h4>
+        <p>Підтримуються формати: JPG, PNG, WEBP</p>
+        {{ form.image }} </div>
+    </div>
+
+    <div class="form-group mt-4">
+      <label class="form-label">Аудіозапис (опціонально)</label>
+      <div style="background: var(--ivory-dark); padding: 15px; border-radius: 8px;">
+        
+        <div style="margin-bottom: 15px;">
+          {{ form.audio }}
+        </div>
+        
+        <div>
+          <label class="form-label" style="font-size: 0.75rem; color: var(--muted);">Підпис до аудіо:</label>
+          {{ form.audio_title }}
+        </div>
+        
+        <p style="font-size: 0.85rem; color: var(--ink-light); margin-top: 10px;">
+          Підтримуються формати: MP3, WAV, OGG.
+        </p>
+      </div>
+    </div>
+    
+    <div class="form-group mt-4">
+      <label class="form-label">Текст статті</label>
+      
+      <div class="editor-toolbar">
+        <button type="button" class="editor-btn" data-cmd="bold"><b>B</b></button>
+        <button type="button" class="editor-btn" data-cmd="italic"><i>I</i></button>
+        <button type="button" class="editor-btn" data-cmd="underline"><u>U</u></button>
+        <div style="width: 1px; background: rgba(15,14,11,0.2); margin: 0 4px;"></div>
+        <button type="button" class="editor-btn" data-cmd="formatBlock" data-val="H2">H2</button>
+        <button type="button" class="editor-btn" data-cmd="formatBlock" data-val="H3">H3</button>
+        <button type="button" class="editor-btn" data-cmd="makeNormal">Текст</button>
+        <div style="width: 1px; background: rgba(15,14,11,0.2); margin: 0 4px;"></div>
+        <button type="button" class="editor-btn" data-cmd="insertUnorderedList">• Список</button>
+        <button type="button" class="editor-btn" data-cmd="createLink">🔗 Посилання</button>
+        <button type="button" class="editor-btn" data-cmd="unlink">❌ Видалити посилання</button>
+        <button type="button" class="editor-btn" data-cmd="insertImage">🖼 Фото</button>
+        <button type="button" class="editor-btn" data-cmd="insertMedia">🎬 Медіа (YouTube/Аудіо)</button>
+        <button type="button" class="editor-btn" data-cmd="clearAll">🧹 Очистити</button>
+      </div>
+      <div class="editor-body visual-editor" contenteditable="true" id="visualEditor">
+        {{ form.content.value|default:""|safe }}
+      </div>
+      
+      <div style="display: none;">
+        {{ form.content }}
+      </div>
+    </div>
+
+    <div class="form-group mt-4">
+      <label class="form-label">Теги (натисніть Enter або кому для додавання)</label>
+      <div class="tags-input-wrapper">
+        <input type="text" id="tagsInput" placeholder="Додати тег...">
+      </div>
+      <input type="hidden" name="tags" id="tagsHidden" value="{{ article_tags_string|default:'' }}">
+    </div>
+
+    <div class="mt-4 pb-4 border-top pt-4">
+      <button type="submit" class="btn-primary">Опублікувати статтю</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'index.html' %}
+
+{% block title %}Пошук — Енциклопедія{% endblock %}
+
+{% block content %}
+<div class="search-page container animate-fade-up">
+  <div class="section-header">
+    <h1 class="section-title">Результати пошуку</h1>
+  </div>
+
+  <form method="GET" action="{% url 'search' %}" class="search-form-bar">
+    <input type="text" name="q" placeholder="Шукати в енциклопедії..." value="{{ query }}">
+    <input type="hidden" name="category" id="filterCategory" value="{{ selected_category }}">
+    <button type="submit">Знайти</button>
+  </form>
+
+  <div class="filters-bar">
+    <button type="button" class="filter-chip {% if not selected_category %}active{% endif %}" data-group="cat" data-value="">Всі категорії</button>
+    {% for category in categories %}
+      <button type="button" class="filter-chip {% if selected_category == category.id|stringformat:'i' %}active{% endif %}" data-group="cat" data-value="{{ category.id }}">{{ category.name }}</button>
+    {% endfor %}
+  </div>
+
+  <div class="search-results-list">
+    {% for article in articles %}
+      <div class="search-result">
+        <div>
+          <a href="{% url 'article_detail' article.id %}">
+            <h3 class="result-title">{{ article.title }}</h3>
+          </a>
+          <p class="result-excerpt">{{ article.content|striptags|truncatewords:30 }}</p>
+          <div class="result-meta">
+            <span>Категорія: <b>
+              {% for cat in article.categories.all %}{{ cat.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+            </b></span> | 
+            <span>Автор: <b>{{ article.author.username }}</b></span>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="empty-state">
+        <div class="empty-state-icon">🔍</div>
+        <h3>Нічого не знайдено</h3>
+        <p>Спробуйте змінити пошуковий запит або обрати іншу категорію контенту.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

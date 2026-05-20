@@ -1,0 +1,40 @@
+{% extends 'index.html' %}
+
+{% block title %}Вхід — Енциклопедія{% endblock %}
+
+{% block content %}
+<div class="auth-page animate-fade-up">
+  <div class="auth-box">
+    <h2 class="auth-title">Вхід до системи</h2>
+    <p class="auth-subtitle">Введіть свої дані для доступу до профілю та закладок</p>
+    
+    <form method="POST">
+      {% csrf_token %}
+      
+      {% if form.non_field_errors %}
+        <div class="form-error mb-3">
+          {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label class="form-label" for="id_username">Ім'я користувача</label>
+        <input type="text" name="username" id="id_username" class="form-input" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="id_password">Пароль</label>
+        <input type="password" name="password" id="id_password" class="form-input" required>
+      </div>
+
+      <button type="submit" class="btn-primary mt-3">Увійти</button>
+    </form>
+
+    <div class="auth-switch">
+      Немає акаунту? <a href="{% url 'register' %}">Створити зараз</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

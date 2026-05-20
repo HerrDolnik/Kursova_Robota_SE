@@ -1,0 +1,40 @@
+{% extends 'index.html' %}
+
+{% block title %}Мої закладки — Енциклопедія{% endblock %}
+
+{% block content %}
+<section class="section container animate-fade-up">
+  <div class="section-header">
+    <h1 class="section-title">Мої закладки</h1>
+  </div>
+  
+  <div class="articles-grid">
+    {% for bookmark in bookmarks %}
+      <a href="{% url 'article_detail' bookmark.article.id %}" class="article-card">
+        <div class="card-category">
+          {% for cat in bookmark.article.categories.all %}
+            {{ cat.name }}{% if not forloop.last %}, {% endif %}
+          {% empty %}
+            Без категорії
+          {% endfor %}
+        </div>
+        <h3 class="card-title">{{ bookmark.article.title }}</h3>
+        <p class="card-excerpt">{{ bookmark.article.content|striptags|truncatewords:20 }}</p>
+        
+        <div class="card-meta">
+          <span class="author">{{ bookmark.article.author.username }}</span>
+          <span>Збережено: {{ bookmark.created_at|date:"d M Y" }}</span>
+        </div>
+      </a>
+    {% empty %}
+      <div class="empty-state">
+        <div class="empty-state-icon">⭐</div>
+        <h3>Немає збережених статей</h3>
+        <p>Ви ще не додали жодної статті до закладок. Читайте цікаві матеріали та зберігайте їх, щоб мати швидкий доступ!</p>
+        <br>
+        <a href="{% url 'articles' %}" class="btn-new">Перейти до статей</a>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

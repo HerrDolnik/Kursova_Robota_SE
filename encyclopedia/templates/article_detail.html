@@ -1,0 +1,87 @@
+{% extends 'index.html' %}
+
+{% block title %}{{ article.title }} — Енциклопедія{% endblock %}
+
+{% block content %}
+<article class="article-detail container animate-fade-up">
+  <div class="article-header">
+    <div class="article-breadcrumb">
+      <a href="{% url 'home' %}">Головна</a> <span>/</span>
+      <a href="{% url 'categories' %}">{{ article.categories.first.name }}</a> <span>/</span>
+      <span>{{ article.title|truncatechars:30 }}</span>
+    </div>
+    
+    <h1 class="article-title">{{ article.title }}</h1>
+    
+    <div class="article-byline">
+      <div class="byline-author">
+        <div class="avatar">{{ article.author.username|make_list|first|upper }}</div>
+        <div>
+          <div class="byline-name">{{ article.author.username }}</div>
+          <div class="byline-date">{{ article.created_at|date:"d F Y, H:i" }}</div>
+        </div>
+      </div>
+      
+      <div class="article-actions">
+        <div class="font-controls">
+          <button class="font-btn" id="fontDec" title="Зменшити шрифт">A-</button>
+          <button class="font-btn" id="fontInc" title="Збільшити шрифт">A+</button>
+        </div>
+
+        {% if user.is_authenticated %}
+          <button id="bookmarkBtn" data-article-id="{{ article.id }}" 
+                  class="btn-action {% if is_bookmarked %}btn-action--bookmarked{% endif %}">
+            <span class="bookmark-icon">{% if is_bookmarked %}★{% else %}☆{% endif %}</span>
+            <span class="bookmark-label">{% if is_bookmarked %}Збережено{% else %}В закладки{% endif %}</span>
+          </button>
+          
+          {% if user == article.author %}
+            <a href="{% url 'article_edit' article.id %}" class="btn-action">✎ Редагувати</a>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="article-layout">
+    <div class="article-body">
+      {% if article.image %}
+        <img src="{{ article.image.url }}" alt="{{ article.title }}">
+      {% endif %}
+      
+      {{ article.content|safe }}
+    </div>
+
+
+    <aside class="article-sidebar">
+      <div class="sidebar-box">
+        <div class="sidebar-box-title">Зміст статті</div>
+        <ul class="toc-list">
+          <li><a href="#top">На гору ↑</a></li>
+        </ul>
+      </div>
+      
+      <div class="sidebar-box mt-3">
+        <div class="sidebar-box-title">Теги</div>
+        <div class="card-tags">
+          {% for tag in article.tags.all %}
+            <a href="{% url 'search' %}?tag={{ tag.name|urlencode }}" class="tag">{{ tag.name }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </aside>
+  </div>
+  {% if article.audio %}
+      <div class="article-audio" style="margin: 2rem 0; padding: 1.5rem; background: var(--ivory-dark); border-radius: 12px; border-left: 4px solid var(--accent);">
+        <h4 style="margin-top: 0; margin-bottom: 1rem; font-size: 1.1rem;">
+          🔊 {{ article.audio_title|default:"Прикріплений аудіозапис" }}
+        </h4>
+        
+        <audio controls style="width: 100%;">
+          <source src="{{ article.audio.url }}" type="audio/mpeg">
+          Ваш браузер не підтримує аудіоелемент.
+        </audio>
+      </div>
+    {% endif %}
+</article>
+{% endblock %}

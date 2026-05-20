@@ -1,0 +1,66 @@
+{% extends 'index.html' %}
+
+{% block title %}Мій профіль — Енциклопедія{% endblock %}
+
+{% block content %}
+<div class="profile-page container animate-fade-up">
+  
+  <div class="profile-header">
+    <div class="profile-avatar-lg">{{ user.username|make_list|first|upper }}</div>
+    <div>
+      <h1 class="profile-name">{{ user.username }}</h1>
+      <div class="profile-meta">
+        <span>✉ {{ user.email }}</span>
+        <span>📅 На сайті з {{ user.date_joined|date:"d M Y" }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="profile-tabs">
+    <button class="profile-tab active" data-tab="bookmarks">Мої закладки</button>
+    <button class="profile-tab" data-tab="history">Історія переглядів</button>
+  </div>
+
+  <div class="tab-panel active" id="tab-bookmarks">
+    <div class="articles-grid">
+      {% for bookmark in bookmarks %}
+        <a href="{% url 'article_detail' bookmark.article.id %}" class="article-card">
+          <div class="card-category">
+            {% for cat in bookmark.article.categories.all %}
+              {{ cat.name }}{% if not forloop.last %}, {% endif %}
+            {% empty %}
+              Без категорії
+            {% endfor %}
+          </div>
+          <h3 class="card-title">{{ bookmark.article.title }}</h3>
+          <p class="card-excerpt">{{ bookmark.article.content|striptags|truncatewords:15 }}</p>
+        </a>
+      {% empty %}
+        <p class="text-muted">У вас ще немає збережених статей.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-history">
+    <div class="history-list">
+      {% for item in history %}
+        <div class="history-item">
+          <div>
+            <a href="{% url 'article_detail' item.article.id %}" class="history-title">{{ item.article.title }}</a>
+            <div class="card-category mt-1">
+              {% for cat in item.article.categories.all %}
+                {{ cat.name }}{% if not forloop.last %}, {% endif %}
+              {% empty %}
+                Без категорії
+              {% endfor %}
+            </div>
+          </div>
+          <div class="history-time">{{ item.viewed_at|date:"d.m.Y H:i" }}</div>
+        </div>
+      {% empty %}
+        <p class="text-muted">Історія переглядів порожня.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

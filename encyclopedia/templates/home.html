@@ -1,0 +1,70 @@
+{% extends 'index.html' %}
+
+{% block title %}Головна — Енциклопедія{% endblock %}
+
+{% block content %}
+<section class="hero animate-fade-up">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-eyebrow">База знань</div>
+      <h1>Відкривайте світ<br>разом з нами.</h1>
+      
+      <form class="hero-search" action="{% url 'search' %}" method="GET">
+        <input type="text" name="q" placeholder="Яку статтю ви шукаєте?" required>
+        <button type="submit">Шукати</button>
+      </form>
+    </div>
+    
+    <div class="hero-stats delay-2">
+      <div class="stat-item">
+        <span class="stat-number">{{ total_articles }}</span>
+        <span class="stat-label">Статей</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number">{{ total_categories }}</span>
+        <span class="stat-label">Категорій</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section container animate-fade-up delay-3">
+  <div class="section-header">
+    <div class="section-title">Останні публікації</div>
+    <a href="{% url 'articles' %}" class="section-link">Дивитися всі →</a>
+  </div>
+  
+  <div class="articles-grid">
+    {% for article in articles %}
+      <a href="{% url 'article_detail' article.id %}" class="article-card {% if forloop.first %}article-card--featured{% endif %}">
+        <div class="card-category">
+          {% for cat in article.categories.all %}
+            {{ cat.name }}{% if not forloop.last %}, {% endif %}
+          {% empty %}
+            Без категорії
+          {% endfor %}
+        </div>
+        <h3 class="card-title">{{ article.title }}</h3>
+        <p class="card-excerpt">{{ article.content|striptags|truncatewords:25 }}</p>
+        
+        <div class="card-meta">
+          <span class="author">{{ article.author.username }}</span>
+          <span>{{ article.created_at|date:"d M Y" }}</span>
+        </div>
+        
+        <div class="card-tags">
+          {% for tag in article.tags.all %}
+            <span class="tag">{{ tag.name }}</span>
+          {% endfor %}
+        </div>
+      </a>
+    {% empty %}
+      <div class="empty-state">
+        <div class="empty-state-icon">📝</div>
+        <h3>Ще немає статей</h3>
+        <p>Будьте першим, хто додасть нову статтю!</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

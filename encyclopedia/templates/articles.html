@@ -1,0 +1,36 @@
+{% extends 'index.html' %}
+
+{% block title %}Всі статті — Енциклопедія{% endblock %}
+
+{% block content %}
+<section class="section container animate-fade-up">
+  <div class="section-header">
+    <h1 class="section-title">Всі статті енциклопедії</h1>
+  </div>
+  
+  <div class="articles-grid">
+    {% for article in articles %}
+      <a href="{% url 'article_detail' article.id %}" class="article-card">
+        <div class="card-category">
+          {% for cat in article.categories.all %}
+            {{ cat.name }}{% if not forloop.last %}, {% endif %}
+          {% endfor %}
+        </div>
+        <h3 class="card-title">{{ article.title }}</h3>
+        <p class="card-excerpt">{{ article.content|striptags|truncatewords:20 }}</p>
+        
+        <div class="card-meta">
+          <span class="author">{{ article.author.username }}</span>
+          <span>{{ article.created_at|date:"d M Y" }}</span>
+        </div>
+      </a>
+    {% empty %}
+      <div class="empty-state">
+        <div class="empty-state-icon">📝</div>
+        <h3>Статей поки немає</h3>
+        <p>Спробуйте зайти пізніше або створити власну статтю.</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

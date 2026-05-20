@@ -1,0 +1,82 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Енциклопедія{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="{% url 'home' %}" class="logo">
+      <span class="logo-mark">Ε</span>
+      <span class="logo-text">ЕНЦИКЛОПЕДІЯ</span>
+    </a>
+    <nav class="main-nav">
+      <a href="{% url 'articles' %}">Статті</a>
+      <a href="{% url 'categories' %}">Категорії</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'profile' %}">Профіль</a>
+        <a href="{% url 'bookmarks' %}">Закладки</a>
+        <a href="{% url 'article_create' %}" class="btn-new">Створити нову статтю</a>
+        <form action="{% url 'logout' %}" method="post" style="display: inline;">
+          {% csrf_token %}
+          <button type="submit" style="background: none; border: none; padding: 0; font-family: inherit; font-size: inherit; color: inherit; cursor: pointer; margin-left: 15px;">Вийти</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}">Увійти</a>
+        <a href="{% url 'register' %}" class="btn-register">Реєстрація</a>
+      {% endif %}
+    </nav>
+    <button class="hamburger" id="hamburger" aria-label="Меню">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<div class="search-overlay" id="searchOverlay">
+  <div class="search-overlay-inner">
+    <form method="GET" action="{% url 'search' %}" class="search-big">
+      <input type="text" name="q" placeholder="Пошук статей..." autofocus
+             value="{{ request.GET.q|default:'' }}" />
+      <button type="submit">→</button>
+    </form>
+    <button class="search-close" id="searchClose">✕</button>
+  </div>
+</div>
+
+<main class="main-content">
+  {% if messages %}
+    <div class="flash-messages">
+      {% for message in messages %}
+        <div class="flash flash--{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="logo-mark">Ε</span>
+      <p>Відкрита енциклопедія знань</p>
+    </div>
+    <nav class="footer-nav">
+      <a href="{% url 'articles' %}">Всі статті</a>
+      <a href="{% url 'categories' %}">Категорії</a>
+      <a href="{% url 'register' %}">Реєстрація</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
